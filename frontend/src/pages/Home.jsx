@@ -430,14 +430,9 @@ useEffect(() => {
           {/* Bottom bar */}
           <div className="border-t border-gray-800 mt-10 sm:mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-gray-500">
             <span>© 2026 Rozgar. All rights reserved.</span>
-            <a
-              href="https://instagram.com/ig.flexx"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-gray-400 hover:text-orange-400 transition-colors font-medium"
-            >
-              Built by Vivek Gupta ↗
-            </a>
+            <p className="text-gray-400 font-medium">
+  Built by Vivek Gupta & Shekhar Jha
+</p>
           </div>
         </div>
       </footer>
