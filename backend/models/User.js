@@ -17,8 +17,11 @@ const userSchema = new mongoose.Schema({
 
   // Profile completion flag
   profileComplete: { type: Boolean, default: false },
-  // ADD this line inside userSchema, after profileComplete:
-profileImage: { type: String, default: null },
+  profileImage: { type: String, default: null },
+
+  // Forgot password OTP
+  resetOtp: { type: String, default: null },
+  resetOtpExpiry: { type: Date, default: null },
 
 }, { timestamps: true });
 

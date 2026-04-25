@@ -175,7 +175,7 @@
     "locationPlaceholder": "e.g. Mumbai, Maharashtra",
     "skillPlaceholder": "Select your skill",
     "agePlaceholder": "Your age",
-    "wagesPlaceholder": "e.g. 700",
+    
     "hoursPlaceholder": "Select working hours",
     "years": "years",
     "notSet": "Not set",
@@ -209,7 +209,9 @@
   "fillDetails": "Fill in your details below to get started.",
   "step2": "Step 2 of 2",
   "workerIntro": "A complete profile gets you hired faster.",
-  "contractorIntro": "A strong profile helps workers trust you."
+  "contractorIntro": "A strong profile helps workers trust you.",
+  "profile.wagesPlaceholder": "Expected Daily Wage (₹ e.g. 700)"
+  
     
   },
   "skills": {

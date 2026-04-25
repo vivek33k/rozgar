@@ -409,9 +409,9 @@ export default function ProfileSetup() {
                     name="wages"
                     type="number"
                     placeholder={t(
-                      "profile.wagesPlaceholder",
-                      "Daily Wage"
-                    )}
+  "profile.wagesPlaceholder",
+  "Expected Daily Wage (₹ e.g. 700)"
+)}
                     onChange={handleChange}
                     className={inputCls}
                   />

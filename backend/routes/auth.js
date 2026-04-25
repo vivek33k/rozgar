@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const { register, login } = require("../controllers/authController");
+const { register, login, sendOtp, verifyOtp, resetPassword } = require("../controllers/authController");
 const auth = require("../middleware/auth");
 const User = require("../models/User");
 const upload = require("../middleware/upload");
@@ -9,6 +9,11 @@ const fs = require("fs");
 
 router.post("/register", register);
 router.post("/login", login);
+
+// Forgot password routes
+router.post("/forgot-password/send-otp", sendOtp);
+router.post("/forgot-password/verify-otp", verifyOtp);
+router.post("/forgot-password/reset", resetPassword);
 
 // Profile setup route
 router.post("/profile", auth, async (req, res) => {
@@ -23,6 +28,7 @@ router.post("/profile", auth, async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 });
+
 router.get("/me", auth, async (req, res) => {
   try {
     const user = await User.findById(req.user.userId).select("-password");
@@ -31,6 +37,7 @@ router.get("/me", auth, async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 });
+
 router.put("/profile/update", auth, async (req, res) => {
   try {
     const updated = await User.findByIdAndUpdate(
@@ -97,4 +104,5 @@ router.delete("/profile/photo", auth, async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 });
+
 module.exports = router;

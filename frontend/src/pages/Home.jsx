@@ -15,49 +15,66 @@ export default function Home() {
   const [password, setPassword] = useState("");
   const [role, setRole] = useState("");
   const [loading, setLoading] = useState(false);
-const [menuOpen, setMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // Show/hide password for login modal
+  const [showPassword, setShowPassword] = useState(false);
+
+  // Forgot password states (isolated, won't conflict with login/register)
+  const [fpView, setFpView] = useState(false); // true = show forgot password flow
+  const [fpStep, setFpStep] = useState(1);
+  const [fpMobile, setFpMobile] = useState("");
+  const [fpOtp, setFpOtp] = useState("");
+  const [fpDemoOtp, setFpDemoOtp] = useState("");
+  const [fpNewPassword, setFpNewPassword] = useState("");
+  const [fpConfirmPassword, setFpConfirmPassword] = useState("");
+  const [fpLoading, setFpLoading] = useState(false);
+  const [fpError, setFpError] = useState("");
+  const [fpShowNew, setFpShowNew] = useState(false);
+  const [fpShowConfirm, setFpShowConfirm] = useState(false);
 
   useEffect(() => {
-  const token = localStorage.getItem("token");
-  const rawUser = localStorage.getItem("user");
+    const token = localStorage.getItem("token");
+    const rawUser = localStorage.getItem("user");
 
-  if (!token || !rawUser) return;
+    if (!token || !rawUser) return;
 
-  try {
-    const user = JSON.parse(rawUser);
+    try {
+      const user = JSON.parse(rawUser);
 
-    if (user.role === "contractor") {
-  navigate("/contractor-dashboard", { replace: true });
-} else {
-  navigate("/jobs", { replace: true });
-}
-  } catch {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-  }
-}, []);
-useEffect(() => {
-  const handleResize = () => {
-    if (window.innerWidth >= 640) {
-      setMenuOpen(false);
+      if (user.role === "contractor") {
+        navigate("/contractor-dashboard", { replace: true });
+      } else {
+        navigate("/jobs", { replace: true });
+      }
+    } catch {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
     }
-  };
+  }, [navigate]);
 
-  window.addEventListener("resize", handleResize);
+  // useEffect(() => {
+  //   const handleResize = () => {
+  //     if (window.innerWidth >= 640) {
+  //       setMenuOpen(false);
+  //     }
+  //   };
 
-  return () => {
-    window.removeEventListener("resize", handleResize);
-  };
-}, []);
+  //   window.addEventListener("resize", handleResize);
 
-useEffect(() => {
-  const handleResize = () => {
-    if (window.innerWidth >= 640) setMenuOpen(false);
-  };
+  //   return () => {
+  //     window.removeEventListener("resize", handleResize);
+  //   };
+  // }, []);
 
-  window.addEventListener("resize", handleResize);
-  return () => window.removeEventListener("resize", handleResize);
-}, []);
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 640) setMenuOpen(false);
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const handleLogin = async () => {
     setLoading(true);
@@ -97,6 +114,84 @@ useEffect(() => {
     setMobile("");
     setPassword("");
     setRole("");
+    setShowPassword(false);
+    resetFpState();
+  };
+
+  const resetFpState = () => {
+    setFpView(false);
+    setFpStep(1);
+    setFpMobile("");
+    setFpOtp("");
+    setFpDemoOtp("");
+    setFpNewPassword("");
+    setFpConfirmPassword("");
+    setFpLoading(false);
+    setFpError("");
+    setFpShowNew(false);
+    setFpShowConfirm(false);
+  };
+
+  const openForgot = () => {
+    setFpView(true);
+    setFpStep(1);
+    setFpMobile("");
+    setFpOtp("");
+    setFpDemoOtp("");
+    setFpNewPassword("");
+    setFpConfirmPassword("");
+    setFpError("");
+  };
+
+  const handleSendOtp = async () => {
+    setFpError("");
+    if (!fpMobile) return setFpError("Mobile number is required.");
+    setFpLoading(true);
+    try {
+      const res = await API.post("/auth/forgot-password/send-otp", { mobile: fpMobile });
+      setFpDemoOtp(res.data.otp || "");
+      setFpStep(2);
+    } catch (err) {
+      setFpError(err.response?.data?.message || "Failed to send OTP.");
+    } finally {
+      setFpLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+    setFpError("");
+    if (!fpOtp) return setFpError("OTP is required.");
+    setFpLoading(true);
+    try {
+      await API.post("/auth/forgot-password/verify-otp", { mobile: fpMobile, otp: fpOtp });
+      setFpStep(3);
+    } catch (err) {
+      setFpError(err.response?.data?.message || "Invalid or expired OTP.");
+    } finally {
+      setFpLoading(false);
+    }
+  };
+
+  const handleResetPassword = async () => {
+    setFpError("");
+    if (!fpNewPassword || fpNewPassword.length < 6)
+      return setFpError("Password must be at least 6 characters.");
+    if (fpNewPassword !== fpConfirmPassword)
+      return setFpError("Passwords do not match.");
+    setFpLoading(true);
+    try {
+      await API.post("/auth/forgot-password/reset", {
+        mobile: fpMobile,
+        otp: fpOtp,
+        newPassword: fpNewPassword,
+      });
+      resetFpState();
+      alert("Password reset successful");
+    } catch (err) {
+      setFpError(err.response?.data?.message || "Failed to reset password.");
+    } finally {
+      setFpLoading(false);
+    }
   };
 
   const cards = [
@@ -131,74 +226,74 @@ useEffect(() => {
 
           <div className="flex items-center gap-2">
 
-  <LanguageToggle />
+            <LanguageToggle />
 
-  {/* Desktop Links */}
-  <div className="hidden sm:flex items-center gap-2">
-    <Link
-      to="/about"
-      className="inline-flex items-center text-sm font-medium text-gray-600 hover:text-orange-500 transition-colors px-3 py-2 rounded-xl hover:bg-orange-50 whitespace-nowrap"
-    >
-      {t("home.about", "About")}
-    </Link>
+            {/* Desktop Links */}
+            <div className="hidden sm:flex items-center gap-2">
+              <Link
+                to="/about"
+                className="inline-flex items-center text-sm font-medium text-gray-600 hover:text-orange-500 transition-colors px-3 py-2 rounded-xl hover:bg-orange-50 whitespace-nowrap"
+              >
+                {t("home.about", "About")}
+              </Link>
 
-    <button
-      onClick={() => setModal("login")}
-      className="text-sm font-medium text-gray-600 hover:text-orange-500 transition-colors px-4 py-2 rounded-xl hover:bg-gray-50 whitespace-nowrap min-h-[44px]"
-    >
-      {t("home.login")}
-    </button>
+              <button
+                onClick={() => setModal("login")}
+                className="text-sm font-medium text-gray-600 hover:text-orange-500 transition-colors px-4 py-2 rounded-xl hover:bg-gray-50 whitespace-nowrap min-h-[44px]"
+              >
+                {t("home.login")}
+              </button>
 
-    <button
-      onClick={() => setModal("register")}
-      className="text-sm font-semibold bg-orange-500 hover:bg-orange-600 text-white px-5 py-2.5 rounded-xl whitespace-nowrap min-h-[44px]"
-    >
-      {t("home.register")}
-    </button>
-  </div>
+              <button
+                onClick={() => setModal("register")}
+                className="text-sm font-semibold bg-orange-500 hover:bg-orange-600 text-white px-5 py-2.5 rounded-xl whitespace-nowrap min-h-[44px]"
+              >
+                {t("home.register")}
+              </button>
+            </div>
 
-  {/* Mobile Hamburger */}
-  <button
-    onClick={() => setMenuOpen(!menuOpen)}
-    className="sm:hidden w-11 h-11 rounded-xl border border-gray-200 flex items-center justify-center text-xl text-gray-700"
-  >
-    {menuOpen ? "✕" : "☰"}
-  </button>
+            {/* Mobile Hamburger */}
+            <button
+              onClick={() => setMenuOpen(!menuOpen)}
+              className="sm:hidden w-11 h-11 rounded-xl border border-gray-200 flex items-center justify-center text-xl text-gray-700"
+            >
+              {menuOpen ? "✕" : "☰"}
+            </button>
 
-</div>
+          </div>
         </div>
       </nav>
       {menuOpen && (
-  <div className="sm:hidden bg-white border-b border-gray-100 shadow-md px-4 py-4 space-y-2 transition-all duration-200 ease-out animate-in">
-    <Link
-      to="/about"
-      onClick={() => setMenuOpen(false)}
-      className="block px-4 py-3 rounded-xl text-gray-700 font-medium hover:bg-orange-50"
-    >
-      {t("home.about", "About")}
-    </Link>
+        <div className="sm:hidden bg-white border-b border-gray-100 shadow-md px-4 py-4 space-y-2 transition-all duration-200 ease-out animate-in">
+          <Link
+            to="/about"
+            onClick={() => setMenuOpen(false)}
+            className="block px-4 py-3 rounded-xl text-gray-700 font-medium hover:bg-orange-50"
+          >
+            {t("home.about", "About")}
+          </Link>
 
-    <button
-      onClick={() => {
-        setMenuOpen(false);
-        setModal("login");
-      }}
-      className="block w-full text-left px-4 py-3 rounded-xl text-gray-700 font-medium hover:bg-gray-50"
-    >
-      {t("home.login")}
-    </button>
+          <button
+            onClick={() => {
+              setMenuOpen(false);
+              setModal("login");
+            }}
+            className="block w-full text-left px-4 py-3 rounded-xl text-gray-700 font-medium hover:bg-gray-50"
+          >
+            {t("home.login")}
+          </button>
 
-    <button
-      onClick={() => {
-        setMenuOpen(false);
-        setModal("register");
-      }}
-      className="block w-full text-left px-4 py-3 rounded-xl bg-orange-500 text-white font-semibold"
-    >
-      {t("home.register")}
-    </button>
-  </div>
-)}
+          <button
+            onClick={() => {
+              setMenuOpen(false);
+              setModal("register");
+            }}
+            className="block w-full text-left px-4 py-3 rounded-xl bg-orange-500 text-white font-semibold"
+          >
+            {t("home.register")}
+          </button>
+        </div>
+      )}
 
       {/* ── HERO ───────────────────────────────────────────────────────────── */}
       <section
@@ -220,8 +315,6 @@ useEffect(() => {
         <div className="absolute inset-0 bg-gradient-to-r from-black/20 via-transparent to-black/20" />
 
         <div className="relative z-10 text-center w-full max-w-4xl mx-auto pt-12 sm:pt-28 md:pt-32 lg:pt-64 xl:pt-72 pb-12">
-
-          
 
           <h1 className="text-white text-3xl sm:text-5xl lg:text-7xl font-black leading-tight tracking-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)]">
             {t("home.heroTitle", "काम ढूंढना अब आसान")}
@@ -431,8 +524,8 @@ useEffect(() => {
           <div className="border-t border-gray-800 mt-10 sm:mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-gray-500">
             <span>© 2026 Rozgar. All rights reserved.</span>
             <p className="text-gray-400 font-medium">
-  Built by Vivek Gupta & Shekhar Jha
-</p>
+              Built by Vivek Gupta & Shekhar Jha
+            </p>
           </div>
         </div>
       </footer>
@@ -444,16 +537,19 @@ useEffect(() => {
           onClick={closeModal}
         >
           <div
-            className="bg-white rounded-2xl p-5 sm:p-8 w-full max-w-md shadow-2xl"
+            className="bg-white rounded-2xl p-5 sm:p-8 w-full max-w-md shadow-2xl max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal header */}
             <div className="flex items-center justify-between mb-5 sm:mb-6">
               <div>
                 <h2 className="text-lg sm:text-xl font-extrabold text-gray-900">
-                  {modal === "login" ? t("home.welcomeBack") : t("home.createAccount")}
+                  {modal === "login"
+                    ? fpView
+                      ? "Reset Password"
+                      : t("home.welcomeBack")
+                    : t("home.createAccount")}
                 </h2>
-                
               </div>
               <button
                 onClick={closeModal}
@@ -463,75 +559,56 @@ useEffect(() => {
               </button>
             </div>
 
-            {/* Role selector */}
-            {modal === "register" && (
-              <div className="mb-5">
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  {t("home.iAm")}
-                </label>
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-  onClick={() => setRole("worker")}
-  className={
-    "py-3 rounded-xl border-2 text-sm font-semibold min-h-[52px] transition-all " +
-    (role === "worker"
-      ? "border-orange-500 bg-orange-50 text-orange-600 shadow-sm shadow-orange-100"
-      : "border-gray-200 text-gray-500 hover:border-gray-300")
-  }
->
-  {t("home.worker")}
-</button>
-
-<button
-  onClick={() => setRole("contractor")}
-  className={
-    "py-3 rounded-xl border-2 text-sm font-semibold min-h-[52px] transition-all " +
-    (role === "contractor"
-      ? "border-orange-500 bg-orange-50 text-orange-600 shadow-sm shadow-orange-100"
-      : "border-gray-200 text-gray-500 hover:border-gray-300")
-  }
->
-  {t("home.contractor")}
-</button>
+            {/* ── LOGIN MODAL ── */}
+            {modal === "login" && !fpView && (
+              <>
+                {/* Inputs */}
+                <div className="space-y-3">
+                  <input
+                    type="tel"
+                    placeholder={t("home.mobilePlaceholder")}
+                    value={mobile}
+                    onChange={(e) => setMobile(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl border border-gray-200 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-shadow"
+                  />
+                  <div className="relative">
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      placeholder={t("home.password")}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="w-full px-4 py-3 pr-16 rounded-xl border border-gray-200 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-shadow"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-orange-500 font-medium hover:text-orange-600 focus:outline-none"
+                    >
+                      {showPassword ? "Hide" : "Show"}
+                    </button>
+                  </div>
+                  <div className="text-right">
+                    <button
+                      type="button"
+                      onClick={openForgot}
+                      className="text-xs text-orange-500 hover:underline font-medium"
+                    >
+                      Forgot Password?
+                    </button>
+                  </div>
                 </div>
-              </div>
-            )}
 
-            {/* Inputs */}
-            <div className="space-y-3">
-              <input
-                type="tel"
-                placeholder={t("home.mobilePlaceholder")}
-                value={mobile}
-                onChange={(e) => setMobile(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-shadow"
-              />
-              <input
-                type="password"
-                placeholder={t("home.password")}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-shadow"
-              />
-            </div>
+                {/* Submit */}
+                <button
+                  onClick={handleLogin}
+                  disabled={loading}
+                  className="w-full mt-5 sm:mt-6 bg-orange-500 hover:bg-orange-600 active:bg-orange-700 text-white font-bold py-3.5 rounded-xl min-h-[52px] shadow-sm shadow-orange-200 transition-all hover:shadow-md hover:shadow-orange-200 disabled:opacity-60 disabled:cursor-not-allowed text-base"
+                >
+                  {loading ? t("home.pleaseWait") : t("home.login")}
+                </button>
 
-            {/* Submit */}
-            <button
-              onClick={modal === "login" ? handleLogin : handleRegister}
-              disabled={loading}
-              className="w-full mt-5 sm:mt-6 bg-orange-500 hover:bg-orange-600 active:bg-orange-700 text-white font-bold py-3.5 rounded-xl min-h-[52px] shadow-sm shadow-orange-200 transition-all hover:shadow-md hover:shadow-orange-200 disabled:opacity-60 disabled:cursor-not-allowed text-base"
-            >
-              {loading
-                ? t("home.pleaseWait")
-                : modal === "login"
-                ? t("home.login")
-                : t("home.register")}
-            </button>
-
-            {/* Switch mode */}
-            <p className="text-center text-sm text-gray-500 mt-4">
-              {modal === "login" ? (
-                <>
+                {/* Switch mode */}
+                <p className="text-center text-sm text-gray-500 mt-4">
                   {t("home.noAccount")}{" "}
                   <button
                     onClick={() => setModal("register")}
@@ -539,9 +616,231 @@ useEffect(() => {
                   >
                     {t("home.register")}
                   </button>
-                </>
-              ) : (
-                <>
+                </p>
+              </>
+            )}
+
+            {/* ── FORGOT PASSWORD FLOW ── */}
+            {modal === "login" && fpView && (
+              <>
+                {/* Step indicators */}
+                <div className="flex items-center gap-2 mb-5">
+                  {[1, 2, 3].map((s) => (
+                    <div key={s} className="flex items-center gap-2">
+                      <div
+                        className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                          fpStep >= s
+                            ? "bg-orange-500 text-white"
+                            : "bg-gray-100 text-gray-400"
+                        }`}
+                      >
+                        {s}
+                      </div>
+                      {s < 3 && (
+                        <div className={`h-0.5 w-8 ${fpStep > s ? "bg-orange-400" : "bg-gray-200"}`} />
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                {/* Error */}
+                {fpError && (
+                  <p className="text-red-500 text-xs mb-3 bg-red-50 px-3 py-2 rounded-lg">{fpError}</p>
+                )}
+
+                {/* Step 1 — Send OTP */}
+                {fpStep === 1 && (
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Mobile Number</label>
+                      <input
+                        type="tel"
+                        placeholder="Enter your registered mobile"
+                        value={fpMobile}
+                        onChange={(e) => setFpMobile(e.target.value)}
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-shadow"
+                      />
+                    </div>
+                    <button
+                      onClick={handleSendOtp}
+                      disabled={fpLoading}
+                      className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3.5 rounded-xl min-h-[52px] transition-all disabled:opacity-60 text-base"
+                    >
+                      {fpLoading ? "Sending..." : "Send OTP"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={resetFpState}
+                      className="w-full text-sm text-gray-500 hover:text-gray-700 py-2"
+                    >
+                      ← Back to Login
+                    </button>
+                  </div>
+                )}
+
+                {/* Step 2 — Verify OTP */}
+                {fpStep === 2 && (
+                  <div className="space-y-4">
+                    {fpDemoOtp && (
+                      <div className="bg-orange-50 border border-orange-200 rounded-xl px-4 py-2 text-sm text-orange-700">
+                        Demo OTP: <span className="font-bold">{fpDemoOtp}</span>
+                      </div>
+                    )}
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Enter OTP</label>
+                      <input
+                        type="text"
+                        placeholder="Enter 6-digit OTP"
+                        value={fpOtp}
+                        onChange={(e) => setFpOtp(e.target.value)}
+                        maxLength={6}
+                        className="w-full px-4 py-3 rounded-xl border border-gray-200 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-shadow tracking-widest"
+                      />
+                    </div>
+                    <button
+                      onClick={handleVerifyOtp}
+                      disabled={fpLoading}
+                      className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3.5 rounded-xl min-h-[52px] transition-all disabled:opacity-60 text-base"
+                    >
+                      {fpLoading ? "Verifying..." : "Verify OTP"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setFpStep(1); setFpError(""); }}
+                      className="w-full text-sm text-gray-500 hover:text-gray-700 py-2"
+                    >
+                      ← Back
+                    </button>
+                  </div>
+                )}
+
+                {/* Step 3 — Reset Password */}
+                {fpStep === 3 && (
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">New Password</label>
+                      <div className="relative">
+                        <input
+                          type={fpShowNew ? "text" : "password"}
+                          placeholder="Min. 6 characters"
+                          value={fpNewPassword}
+                          onChange={(e) => setFpNewPassword(e.target.value)}
+                          className="w-full px-4 py-3 pr-16 rounded-xl border border-gray-200 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-shadow"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setFpShowNew((v) => !v)}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-orange-500 font-medium hover:text-orange-600 focus:outline-none"
+                        >
+                          {fpShowNew ? "Hide" : "Show"}
+                        </button>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
+                      <div className="relative">
+                        <input
+                          type={fpShowConfirm ? "text" : "password"}
+                          placeholder="Re-enter new password"
+                          value={fpConfirmPassword}
+                          onChange={(e) => setFpConfirmPassword(e.target.value)}
+                          className="w-full px-4 py-3 pr-16 rounded-xl border border-gray-200 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-shadow"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setFpShowConfirm((v) => !v)}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-orange-500 font-medium hover:text-orange-600 focus:outline-none"
+                        >
+                          {fpShowConfirm ? "Hide" : "Show"}
+                        </button>
+                      </div>
+                    </div>
+                    <button
+                      onClick={handleResetPassword}
+                      disabled={fpLoading}
+                      className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3.5 rounded-xl min-h-[52px] transition-all disabled:opacity-60 text-base"
+                    >
+                      {fpLoading ? "Resetting..." : "Reset Password"}
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* ── REGISTER MODAL ── */}
+            {modal === "register" && (
+              <>
+                {/* Role selector */}
+                <div className="mb-5">
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    {t("home.iAm")}
+                  </label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      onClick={() => setRole("worker")}
+                      className={
+                        "py-3 rounded-xl border-2 text-sm font-semibold min-h-[52px] transition-all " +
+                        (role === "worker"
+                          ? "border-orange-500 bg-orange-50 text-orange-600 shadow-sm shadow-orange-100"
+                          : "border-gray-200 text-gray-500 hover:border-gray-300")
+                      }
+                    >
+                      {t("home.worker")}
+                    </button>
+
+                    <button
+                      onClick={() => setRole("contractor")}
+                      className={
+                        "py-3 rounded-xl border-2 text-sm font-semibold min-h-[52px] transition-all " +
+                        (role === "contractor"
+                          ? "border-orange-500 bg-orange-50 text-orange-600 shadow-sm shadow-orange-100"
+                          : "border-gray-200 text-gray-500 hover:border-gray-300")
+                      }
+                    >
+                      {t("home.contractor")}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Inputs */}
+                <div className="space-y-3">
+                  <input
+                    type="tel"
+                    placeholder={t("home.mobilePlaceholder")}
+                    value={mobile}
+                    onChange={(e) => setMobile(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl border border-gray-200 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-shadow"
+                  />
+                  <div className="relative">
+  <input
+    type={showPassword ? "text" : "password"}
+    placeholder={t("home.password")}
+    value={password}
+    onChange={(e) => setPassword(e.target.value)}
+    className="w-full px-4 py-3 pr-16 rounded-xl border border-gray-200 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-shadow"
+  />
+
+  <button
+    type="button"
+    onClick={() => setShowPassword((v) => !v)}
+    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-orange-500 font-medium hover:text-orange-600"
+  >
+    {showPassword ? "Hide" : "Show"}
+  </button>
+</div>
+                </div>
+
+                {/* Submit */}
+                <button
+                  onClick={handleRegister}
+                  disabled={loading}
+                  className="w-full mt-5 sm:mt-6 bg-orange-500 hover:bg-orange-600 active:bg-orange-700 text-white font-bold py-3.5 rounded-xl min-h-[52px] shadow-sm shadow-orange-200 transition-all hover:shadow-md hover:shadow-orange-200 disabled:opacity-60 disabled:cursor-not-allowed text-base"
+                >
+                  {loading ? t("home.pleaseWait") : t("home.register")}
+                </button>
+
+                {/* Switch mode */}
+                <p className="text-center text-sm text-gray-500 mt-4">
                   {t("home.haveAccount")}{" "}
                   <button
                     onClick={() => setModal("login")}
@@ -549,9 +848,9 @@ useEffect(() => {
                   >
                     {t("home.login")}
                   </button>
-                </>
-              )}
-            </p>
+                </p>
+              </>
+            )}
           </div>
         </div>
       )}
