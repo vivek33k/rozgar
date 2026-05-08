@@ -53,20 +53,6 @@ export default function Home() {
     }
   }, [navigate]);
 
-  // useEffect(() => {
-  //   const handleResize = () => {
-  //     if (window.innerWidth >= 640) {
-  //       setMenuOpen(false);
-  //     }
-  //   };
-
-  //   window.addEventListener("resize", handleResize);
-
-  //   return () => {
-  //     window.removeEventListener("resize", handleResize);
-  //   };
-  // }, []);
-
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 640) setMenuOpen(false);
@@ -212,12 +198,35 @@ export default function Home() {
     },
   ];
 
+  const trustCards = [
+    {
+      icon: "🤝",
+      title: "No Middleman",
+      desc: "Connect directly with contractors. No agents, no extra fees.",
+    },
+    {
+      icon: "📍",
+      title: "Nearby Jobs",
+      desc: "Jobs matched to your location so you travel less.",
+    },
+    {
+      icon: "⚡",
+      title: "Fast Hiring",
+      desc: "Get hired in hours, not days. Contractors respond quickly.",
+    },
+    {
+      icon: "🛡️",
+      title: "Safe & Simple",
+      desc: "Easy to use even on basic phones. Your data stays safe.",
+    },
+  ];
+
   return (
     <div className="min-h-screen bg-white overflow-x-hidden">
 
       {/* ── NAVBAR ─────────────────────────────────────────────────────────── */}
-      <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-gray-100 shadow-sm">
-        <div className="max-w-6xl mx-auto px-3 sm:px-8 py-3 sm:py-3.5 flex items-center justify-between">
+      <nav className="sticky top-0 z-50 bg-white/97 backdrop-blur border-b border-gray-200 shadow-[0_2px_12px_0_rgba(0,0,0,0.08)]">
+        <div className="max-w-6xl mx-auto px-3 sm:px-8 py-3 sm:py-4 flex items-center justify-between">
           <img
             src={rozgarLogo}
             alt="Rozgar"
@@ -229,7 +238,7 @@ export default function Home() {
             <LanguageToggle />
 
             {/* Desktop Links */}
-            <div className="hidden sm:flex items-center gap-2">
+            <div className="hidden sm:flex items-center gap-1">
               <Link
                 to="/about"
                 className="inline-flex items-center text-sm font-medium text-gray-600 hover:text-orange-500 transition-colors px-3 py-2 rounded-xl hover:bg-orange-50 whitespace-nowrap"
@@ -246,7 +255,7 @@ export default function Home() {
 
               <button
                 onClick={() => setModal("register")}
-                className="text-sm font-semibold bg-orange-500 hover:bg-orange-600 text-white px-5 py-2.5 rounded-xl whitespace-nowrap min-h-[44px]"
+                className="text-sm font-semibold bg-orange-500 hover:bg-orange-600 active:bg-orange-700 text-white px-5 py-2.5 rounded-xl whitespace-nowrap min-h-[44px] shadow-sm shadow-orange-200 transition-all hover:shadow-md hover:shadow-orange-200 hover:-translate-y-px"
               >
                 {t("home.register")}
               </button>
@@ -255,7 +264,7 @@ export default function Home() {
             {/* Mobile Hamburger */}
             <button
               onClick={() => setMenuOpen(!menuOpen)}
-              className="sm:hidden w-11 h-11 rounded-xl border border-gray-200 flex items-center justify-center text-xl text-gray-700"
+              className="sm:hidden w-11 h-11 rounded-xl border border-gray-200 flex items-center justify-center text-xl text-gray-700 hover:bg-gray-50 transition-colors"
             >
               {menuOpen ? "✕" : "☰"}
             </button>
@@ -310,11 +319,12 @@ export default function Home() {
         }}
       >
         {/* Layered overlays for more cinematic depth */}
-        <div className="absolute inset-0 bg-black/55" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/20 via-transparent to-black/20" />
+        <div className="absolute inset-0 bg-black/60" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/25 via-transparent to-black/25" />
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/50 to-transparent" />
 
-        <div className="relative z-10 text-center w-full max-w-4xl mx-auto pt-12 sm:pt-28 md:pt-32 lg:pt-64 xl:pt-72 pb-12">
+        <div className="relative z-10 text-center w-full max-w-4xl mx-auto pt-12 sm:pt-28 md:pt-32 lg:pt-64 xl:pt-72 pb-12 rozgar-fade-up">
 
           <h1 className="text-white text-3xl sm:text-5xl lg:text-7xl font-black leading-tight tracking-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)]">
             {t("home.heroTitle", "काम ढूंढना अब आसान")}
@@ -339,6 +349,40 @@ export default function Home() {
             </button>
           </div>
 
+          {/* ── TRUST STATS ── */}
+<div className="mt-10 sm:mt-12 flex flex-row justify-center items-center gap-6 sm:gap-10 flex-wrap">
+  <div className="flex flex-col items-center">
+    <span className="text-white font-black text-2xl sm:text-3xl leading-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
+      10K+
+    </span>
+    <span className="text-white/70 text-xs sm:text-sm font-medium mt-0.5">
+      {t("home.statsWorkers")}
+    </span>
+  </div>
+
+  <div className="w-px h-8 bg-white/20 hidden sm:block" />
+
+  <div className="flex flex-col items-center">
+    <span className="text-white font-black text-2xl sm:text-3xl leading-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
+      500+
+    </span>
+    <span className="text-white/70 text-xs sm:text-sm font-medium mt-0.5">
+      {t("home.statsContractors")}
+    </span>
+  </div>
+
+  <div className="w-px h-8 bg-white/20 hidden sm:block" />
+
+  <div className="flex flex-col items-center">
+    <span className="text-white font-black text-2xl sm:text-3xl leading-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
+      20+
+    </span>
+    <span className="text-white/70 text-xs sm:text-sm font-medium mt-0.5">
+      {t("home.statsCities")}
+    </span>
+  </div>
+</div>
+
         </div>
       </section>
 
@@ -354,11 +398,11 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-            {cards.map((card, idx) => (
+            {cards.map((card) => (
               <div
                 key={card.title}
-                className="group bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 p-6 sm:p-8 text-center border border-gray-100 hover:border-orange-100 hover:-translate-y-1"
-                style={{ borderTopWidth: "4px", borderTopColor: "#F97316" }}
+                className="group bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 p-6 sm:p-8 text-center border border-gray-100 hover:border-orange-200 hover:-translate-y-1.5"
+                style={{ borderTopWidth: "3px", borderTopColor: "#F97316" }}
               >
                 <div className="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-orange-50 group-hover:bg-orange-100 transition-colors mb-4 sm:mb-5 text-3xl sm:text-4xl">
                   {card.icon}
@@ -375,6 +419,7 @@ export default function Home() {
       <section className="bg-gray-50 py-14 sm:py-20 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-10 sm:mb-14">
+           
             <h2 className="text-2xl sm:text-3xl font-black text-gray-900 mb-3">
               {t("about.howTitle", "How It Works")}
             </h2>
@@ -448,6 +493,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      
 
       {/* ── FOOTER ─────────────────────────────────────────────────────────── */}
       <footer className="bg-gray-900 text-white">
@@ -524,7 +571,7 @@ export default function Home() {
           <div className="border-t border-gray-800 mt-10 sm:mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-gray-500">
             <span>© 2026 Rozgar. All rights reserved.</span>
             <p className="text-gray-400 font-medium">
-              Built by Vivek Gupta & Shekhar Jha
+              Built by Vivek Gupta &amp; Shekhar Jha
             </p>
           </div>
         </div>
@@ -812,22 +859,21 @@ export default function Home() {
                     className="w-full px-4 py-3 rounded-xl border border-gray-200 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-shadow"
                   />
                   <div className="relative">
-  <input
-    type={showPassword ? "text" : "password"}
-    placeholder={t("home.password")}
-    value={password}
-    onChange={(e) => setPassword(e.target.value)}
-    className="w-full px-4 py-3 pr-16 rounded-xl border border-gray-200 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-shadow"
-  />
-
-  <button
-    type="button"
-    onClick={() => setShowPassword((v) => !v)}
-    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-orange-500 font-medium hover:text-orange-600"
-  >
-    {showPassword ? "Hide" : "Show"}
-  </button>
-</div>
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      placeholder={t("home.password")}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="w-full px-4 py-3 pr-16 rounded-xl border border-gray-200 text-base focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition-shadow"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-orange-500 font-medium hover:text-orange-600"
+                    >
+                      {showPassword ? "Hide" : "Show"}
+                    </button>
+                  </div>
                 </div>
 
                 {/* Submit */}

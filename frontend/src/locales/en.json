@@ -6,6 +6,30 @@
     "myApplications": "My Applications",
     "logout": "Logout"
   },
+  "chatbot": {
+  "title": "Rozgar Help",
+  "subtitle": "Easy help for workers and contractors",
+
+  "q1": "How to register?",
+  "a1": "Click Register → enter mobile number → choose Worker or Contractor → complete your profile.",
+
+  "q2": "How to apply for jobs?",
+  "a2": "Open Jobs page and click Apply on the job you want.",
+
+  "q3": "How contractors hire workers?",
+  "a3": "Contractors post jobs and hire workers directly.",
+
+  "q4": "Forgot password?",
+  "a4": "Click Forgot Password in Login and reset using OTP.",
+
+  "q5": "How to upload photo?",
+  "a5": "Open Profile page and upload your photo.",
+
+  "q6": "Is Rozgar free?",
+  "a6": "Yes. Rozgar is free for workers and contractors.",
+
+  "moreHelp": "Need more help?"
+},
   "home": {
   "register": "Register",
   "login": "Login",
@@ -41,7 +65,10 @@
     "pleaseWait": "Please wait...",
     "noAccount": "Don't have an account?",
     "haveAccount": "Already have an account?",
-    "featuresTitle": "Built for Daily Wage Workers"
+    "featuresTitle": "Built for Daily Wage Workers",
+    "statsWorkers": "Workers",
+"statsContractors": "Contractors",
+"statsCities": "Cities"
   },
   "jobs": {
     "title": "All Jobs",
@@ -172,7 +199,7 @@
     "edit": "Edit Profile",
     "namePlaceholder": "Your full name",
     "mobilePlaceholder": "10-digit mobile number",
-    "locationPlaceholder": "e.g. Mumbai, Maharashtra",
+    "locationPlaceholder": "Enter your city and state (e.g. Mumbai, Maharashtra)",
     "skillPlaceholder": "Select your skill",
     "agePlaceholder": "Your age",
     
@@ -237,7 +264,8 @@
   "needPainter": "Need a painter.",
   "needPlumber": "Need a plumber.",
   "needElectrician": "Need an electrician.",
-  "needHelper": "Need a helper."
+  "needHelper": "Need a helper.",
+  "needcarpenter":"Need a carpenter."
 },
   "about": {
     "title": "About Rozgar",

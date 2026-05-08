@@ -12,6 +12,7 @@ import Applicants from "./pages/Applicants";
 import MyApplications from "./pages/MyApplications";
 import WorkerProfile from "./pages/WorkerProfile";
 import ContractorProfile from "./pages/ContractorProfile";
+import HelpAssistant from "./components/HelpAssistant";
 
 
 
@@ -68,6 +69,7 @@ function App() {
   </ProtectedRoute>
 } />
       </Routes>
+      <HelpAssistant />
     </BrowserRouter>
   );
 }
