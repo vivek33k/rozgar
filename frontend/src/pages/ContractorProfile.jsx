@@ -17,6 +17,7 @@ export default function ContractorProfile() {
   const [saving, setSaving] = useState(false);
   const [photoUploading, setPhotoUploading] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [myRating, setMyRating] = useState(null);
 
   useEffect(() => {
     fetchProfile();
@@ -31,6 +32,13 @@ export default function ContractorProfile() {
         age: res.data.user.age || "",
         location: res.data.user.location || "",
       });
+      // Fetch own rating
+      if (res.data.user._id) {
+        try {
+          const rRes = await API.get("/ratings/user/" + res.data.user._id);
+          setMyRating({ average: rRes.data.average, count: rRes.data.count });
+        } catch (_) {}
+      }
     } catch (err) {
       console.log(err);
     } finally {
@@ -217,6 +225,16 @@ export default function ContractorProfile() {
                 <span className="w-1.5 h-1.5 rounded-full bg-orange-400 inline-block" />
                 {translateRole(profile?.role || "contractor", i18n.language)}
               </span>
+              {/* ── My Rating Badge ──────────────────────────────────────── */}
+              <div className="mt-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-yellow-600 bg-yellow-50 border border-yellow-200 px-3 py-1.5 rounded-full">
+                  <span className="text-yellow-400 text-sm leading-none">★</span>
+                  {myRating?.average ? parseFloat(myRating.average).toFixed(1) : "0.0"}
+                  <span className="text-gray-400 font-normal">
+  ({myRating?.count ?? 0} {t("reviews")})
+</span>
+                </span>
+              </div>
             </div>
 
             {/* Edit button — mobile full width */}

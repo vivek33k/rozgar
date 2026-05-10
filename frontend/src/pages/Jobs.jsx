@@ -22,6 +22,7 @@ export default function Jobs() {
   const [notifications, setNotifications] = useState([]);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
+  const [contractorRatings, setContractorRatings] = useState({});
 
   const menuRef = useRef(null);
   const notifRef = useRef(null);
@@ -39,6 +40,23 @@ export default function Jobs() {
       const res = await API.get("/jobs");
       setJobs(res.data.data);
       setFilteredJobs(res.data.data);
+      // Fetch unique contractor ratings
+      const uniqueContractorIds = [
+        ...new Set(res.data.data.map((j) => j.contractorId).filter(Boolean)),
+      ];
+      uniqueContractorIds.forEach(fetchContractorRating);
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  const fetchContractorRating = async (userId) => {
+    try {
+      const res = await API.get("/ratings/user/" + userId);
+      setContractorRatings((prev) => ({
+        ...prev,
+        [userId]: { average: res.data.average, count: res.data.count },
+      }));
     } catch (err) {
       console.log(err);
     }
@@ -222,12 +240,25 @@ export default function Jobs() {
             </p>
           )}
 
-          {/* Location chip */}
+          {/* Location chip + contractor rating */}
           <div className="flex flex-wrap items-center gap-2 mb-5">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 bg-gray-100 hover:bg-gray-150 px-3 py-1.5 rounded-full">
               <span className="text-gray-400 text-xs"></span>
               {job.location}
             </span>
+            {/* Contractor rating */}
+            {job.contractorId && (() => {
+              const r = contractorRatings[job.contractorId];
+              const avg = r?.average ? parseFloat(r.average).toFixed(1) : "0.0";
+              const count = r?.count ?? 0;
+              return (
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-yellow-600 bg-yellow-50 border border-yellow-200 px-2.5 py-1.5 rounded-full">
+                  <span className="text-yellow-400 text-sm leading-none">★</span>
+                  {avg}
+                  <span className="text-gray-400 font-normal">({count} {t("reviews")})</span>
+                </span>
+              );
+            })()}
           </div>
 
           {/* CTA */}

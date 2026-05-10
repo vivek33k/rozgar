@@ -6,6 +6,7 @@
     "myApplications": "My Applications",
     "logout": "Logout"
   },
+  "reviews": "reviews",
   "chatbot": {
   "title": "Rozgar Help",
   "subtitle": "Easy help for workers and contractors",
@@ -33,6 +34,7 @@
   "home": {
   "register": "Register",
   "login": "Login",
+  
   "card1Title": "Nearby Jobs",
   "card1Desc": "Find work close to where you live.",
   "card2Title": "Fast Hiring",

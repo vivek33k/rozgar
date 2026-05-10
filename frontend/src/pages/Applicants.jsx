@@ -39,6 +39,7 @@ export default function Applicants() {
   const [rated, setRated] = useState({});
   const [submitting, setSubmitting] = useState({});
   const [previewSrc, setPreviewSrc] = useState(null);
+  const [workerRatings, setWorkerRatings] = useState({});
 
   useEffect(() => {
     fetchApplicants();
@@ -47,16 +48,28 @@ export default function Applicants() {
   const fetchApplicants = async () => {
     try {
       const res = await API.get("/applications/job/" + jobId);
-      setApplicants(res.data.data);
-      for (const app of res.data.data) {
-        if (app.status === "accepted") {
-          checkRated(app._id);
-        }
+      const apps = res.data.data;
+      setApplicants(apps);
+      for (const app of apps) {
+        if (app.status === "accepted") checkRated(app._id);
+        if (app.workerId?._id) fetchWorkerRating(app.workerId._id);
       }
     } catch (err) {
       console.log(err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchWorkerRating = async (userId) => {
+    try {
+      const res = await API.get("/ratings/user/" + userId);
+      setWorkerRatings((prev) => ({
+        ...prev,
+        [userId]: { average: res.data.average, count: res.data.count },
+      }));
+    } catch (err) {
+      console.log(err);
     }
   };
 
@@ -305,6 +318,19 @@ export default function Applicants() {
                           {translateSkill(app.workerId.skill, i18n.language)}
                           </p>
                         )}
+                        {/* ── Worker Rating Badge ─────────────────────────── */}
+                        {app.workerId?._id && (() => {
+                          const r = workerRatings[app.workerId._id];
+                          const avg = r?.average ? parseFloat(r.average).toFixed(1) : "0.0";
+                          const count = r?.count ?? 0;
+                          return (
+                            <span className="inline-flex items-center gap-1 mt-1 text-xs font-semibold text-yellow-600 bg-yellow-50 border border-yellow-200 px-2.5 py-1 rounded-full">
+                              <span className="text-yellow-400 text-sm leading-none">★</span>
+                              {avg}
+                              <span className="text-gray-400 font-normal">({count} {t("reviews")})</span>
+                            </span>
+                          );
+                        })()}
                       </div>
                     </div>
 

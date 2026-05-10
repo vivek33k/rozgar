@@ -25,12 +25,14 @@ const jobRoutes = require("./routes/job");
 const applicationRoutes = require("./routes/application");
 const ratingRoutes = require("./routes/rating");
 const notificationRoutes = require("./routes/notification");
+const chatbotRoutes = require("./routes/chatbot");
 
 app.use("/api/auth", authRoutes);
 app.use("/api/jobs", jobRoutes);
 app.use("/api/applications", applicationRoutes);
 app.use("/api/ratings", ratingRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/chatbot", chatbotRoutes);
 
 app.get("/api/test", (req, res) => {
   res.json({ message: "test works" });
