@@ -1,0 +1,5 @@
+backend/uploads/*
+!backend/uploads/.gitkeep
+.env
+.env.*
+!.env.example

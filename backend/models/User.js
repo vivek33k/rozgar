@@ -14,6 +14,7 @@ const userSchema = new mongoose.Schema({
   wages: { type: String },
   skill: { type: String },
   location: { type: String },
+  availableToday: { type: Boolean, default: true },
 
   // Profile completion flag
   profileComplete: { type: Boolean, default: false },

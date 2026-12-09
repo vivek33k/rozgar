@@ -14,6 +14,22 @@ router.post("/", auth, async (req, res) => {
       return res.status(400).json({ message: "applicationId, ratedTo and rating are required" });
     }
 
+    const app = await Application.findById(applicationId).populate("jobId", "contractorId");
+    if (!app) return res.status(404).json({ message: "Application not found" });
+    const contractorId = app.jobId?.contractorId?.toString();
+    const workerId = app.workerId.toString();
+    const me = ratedBy;
+    const other = me === contractorId ? workerId : me === workerId ? contractorId : null;
+    if (!other || String(ratedTo) !== other) {
+      return res.status(403).json({ message: "You can only rate the other person on your own application" });
+    }
+    if (app.status !== "accepted") {
+      return res.status(409).json({ message: "Rating opens after the application is accepted" });
+    }
+    if (!(Number.isInteger(rating) && rating >= 1 && rating <= 5)) {
+      return res.status(400).json({ message: "Rating must be a whole number from 1 to 5" });
+    }
+
     // Check if already rated
     const existing = await Rating.findOne({ applicationId, ratedBy });
     if (existing) {

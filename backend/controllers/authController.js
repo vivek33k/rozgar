@@ -91,7 +91,8 @@ exports.login = async (req, res) => {
         id: user._id,
         name: user.name,
         mobile: user.mobile,
-        role: user.role
+        role: user.role,
+        profileComplete: user.profileComplete
       }
     });
 
@@ -126,7 +127,8 @@ exports.sendOtp = async (req, res) => {
     res.json({
       success: true,
       message: "OTP sent",
-      otp, // Demo only — remove in production
+      // Demo only: no SMS provider yet, so the code is returned outside production.
+      ...(process.env.NODE_ENV !== "production" && { otp }),
     });
 
   } catch (error) {

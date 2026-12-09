@@ -1,104 +1,60 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { Eye, EyeOff, LogIn } from "lucide-react";
 import API from "../utils/api";
-import { useNavigate } from "react-router-dom";
+import PublicShell from "../components/PublicShell";
+import { Btn, Field, Notice } from "../components/ui";
+import { setSession, homeFor } from "../utils/auth";
+import { errText } from "../utils/format";
 
 export default function Login() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
   const [mobile, setMobile] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
+  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const expired = sessionStorage.getItem("rozgar_expired");
 
-  useEffect(() => {
-  const token = localStorage.getItem("token");
-  const rawUser = localStorage.getItem("user");
-
-  if (!token || !rawUser) return;
-
-  try {
-    const user = JSON.parse(rawUser);
-
-    navigate(
-      user.role === "contractor"
-        ? "/contractor-dashboard"
-        : "/jobs",
-      { replace: true }
-    );
-  } catch {}
-}, [navigate]);
-
-  const handleLogin = async () => {
-    setLoading(true);
+  const submit = async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    if (!/^[6-9]\d{9}$/.test(mobile)) return setError(t("auth.badMobile"));
+    if (!password) return setError(t("auth.needPassword"));
+    setBusy(true);
+    setError("");
+    sessionStorage.removeItem("rozgar_expired");
     try {
       const res = await API.post("/auth/login", { mobile, password });
-      localStorage.setItem("token", res.data.token);
-      localStorage.setItem("user", JSON.stringify(res.data.user));
-      navigate(
-  res.data.user.role === "contractor"
-    ? "/contractor-dashboard"
-    : "/jobs",
-  { replace: true }
-);
+      setSession(res.data.token, res.data.user);
+      navigate(homeFor(res.data.user), { replace: true });
     } catch (err) {
-      alert(err.response?.data?.message || "Login failed");
+      setError(err.response?.status === 400 ? t("auth.loginFailed") : errText(err, t("errors.body")) || t("errors.offlineBody"));
     } finally {
-      setLoading(false);
+      setBusy(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-orange-50 flex items-center justify-center px-4">
-      <div className="w-full max-w-md">
-
-        {/* Logo / Brand */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-orange-500 rounded-2xl mb-4">
-            <span className="text-white text-2xl font-bold">R</span>
-          </div>
-          <h1 className="text-3xl font-bold text-gray-900">Rozgar</h1>
-          <p className="text-gray-500 mt-1">काम ढूंढना अब आसान</p>
-        </div>
-
-        {/* Card */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-          <h2 className="text-xl font-semibold text-gray-800 mb-6">Welcome back</h2>
-
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Mobile Number</label>
-              <input
-                type="tel"
-                placeholder="Enter your mobile number"
-                value={mobile}
-                onChange={(e) => setMobile(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-400 text-gray-800 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
-              <input
-                type="password"
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-orange-400 text-gray-800 text-sm"
-              />
-            </div>
-          </div>
-
-          <button
-            onClick={handleLogin}
-            disabled={loading}
-            className="w-full mt-6 bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 rounded-xl transition-colors disabled:opacity-60"
-          >
-            {loading ? "Logging in..." : "Login"}
+    <PublicShell title={t("auth.login")}>
+      <h1 className="text-[2rem] font-bold">{t("auth.login")}</h1>
+      {expired ? <Notice kind="info" className="mt-4">{t("auth.expired")}</Notice> : null}
+      <form onSubmit={submit} className="mt-6 space-y-5" noValidate>
+        <Field label={t("auth.mobile")} type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10} value={mobile} onChange={(e) => setMobile(e.target.value.replace(/\D/g, ""))} placeholder="98XXXXXXXX" />
+        <div>
+          <Field label={t("auth.password")} type={show ? "text" : "password"} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <button type="button" onClick={() => setShow((v) => !v)} className="mt-1 inline-flex min-h-[2.75rem] items-center gap-2 px-1 text-[16px] font-medium text-accent">
+            {show ? <EyeOff size={20} aria-hidden /> : <Eye size={20} aria-hidden />}
+            {show ? t("auth.hidePassword") : t("auth.showPassword")}
           </button>
-
-          <p className="text-center text-sm text-gray-500 mt-4">
-            Don't have an account?{" "}
-            <a href="/register" className="text-orange-500 font-medium hover:underline">Register</a>
-          </p>
         </div>
-      </div>
-    </div>
+        {error ? <Notice>{error}</Notice> : null}
+        <Btn type="submit" size="lg" full icon={LogIn} loading={busy}>{t("auth.login")}</Btn>
+      </form>
+      <p className="mt-6 text-center text-[17px]"><Link to="/forgot" className="font-semibold text-accent">{t("auth.forgot")}</Link></p>
+      <p className="mt-3 text-center text-[17px] text-ink-2">{t("auth.noAccount")} <Link to="/register" className="font-semibold text-accent">{t("auth.register")}</Link></p>
+    </PublicShell>
   );
 }

@@ -1,29 +1,28 @@
 import { useTranslation } from "react-i18next";
 
+/* Segmented control, the way iOS draws it */
 export default function LanguageToggle() {
-  const { i18n } = useTranslation();
-
-  const toggleLang = (lang) => {
+  const { t, i18n } = useTranslation();
+  const set = (lang) => {
     i18n.changeLanguage(lang);
     localStorage.setItem("rozgar_lang", lang);
   };
-
-  const current = i18n.language;
-
+  const cur = i18n.language;
+  const btn = (lang, label) => (
+    <button
+      type="button"
+      onClick={() => set(lang)}
+      aria-pressed={cur === lang}
+      lang={lang}
+      className={`press h-9 min-w-[2.75rem] rounded-full px-3 text-[15px] font-semibold transition-colors ${cur === lang ? "bg-white text-ink shadow-[0_1px_3px_rgba(0,0,0,0.18)]" : "text-ink-2"}`}
+    >
+      {label}
+    </button>
+  );
   return (
-    <div className="flex items-center bg-gray-100 rounded-lg p-0.5 text-xs font-medium">
-      <button
-        onClick={() => toggleLang("en")}
-        className={"px-2.5 py-1 rounded-md transition-colors " + (current === "en" ? "bg-white text-orange-500 shadow-sm" : "text-gray-500 hover:text-gray-700")}
-      >
-        EN
-      </button>
-      <button
-        onClick={() => toggleLang("hi")}
-        className={"px-2.5 py-1 rounded-md transition-colors " + (current === "hi" ? "bg-white text-orange-500 shadow-sm" : "text-gray-500 hover:text-gray-700")}
-      >
-        हिंदी
-      </button>
+    <div role="group" aria-label={t("common.language")} className="inline-flex rounded-full bg-fill p-0.5">
+      {btn("hi", "हिं")}
+      {btn("en", "EN")}
     </div>
   );
 }

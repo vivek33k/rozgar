@@ -27,4 +27,14 @@ router.patch("/read-all", auth, async (req, res) => {
   }
 });
 
+// Mark one as read
+router.patch("/:id/read", auth, async (req, res) => {
+  try {
+    await Notification.updateOne({ _id: req.params.id, userId: req.user.userId }, { read: true });
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 module.exports = router;

@@ -7,6 +7,14 @@ const upload = require("../middleware/upload");
 const path = require("path");
 const fs = require("fs");
 
+// Clients may only change these fields. role, password, mobile etc. are never taken from the body.
+const PROFILE_FIELDS = ["name", "age", "workingHours", "wages", "skill", "location", "availableToday"];
+const pickProfile = (body) => {
+  const out = {};
+  for (const k of PROFILE_FIELDS) if (body[k] !== undefined) out[k] = body[k];
+  return out;
+};
+
 router.post("/register", register);
 router.post("/login", login);
 
@@ -20,7 +28,7 @@ router.post("/profile", auth, async (req, res) => {
   try {
     const updated = await User.findByIdAndUpdate(
       req.user.userId,
-      { ...req.body, profileComplete: true },
+      { ...pickProfile(req.body), profileComplete: true },
       { new: true }
     );
     res.json({ user: updated });
@@ -42,7 +50,7 @@ router.put("/profile/update", auth, async (req, res) => {
   try {
     const updated = await User.findByIdAndUpdate(
       req.user.userId,
-      { ...req.body },
+      pickProfile(req.body),
       { new: true }
     ).select("-password");
     res.json({ success: true, user: updated });
